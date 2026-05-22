@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteo Instagram</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{min-height:100vh;background:#1a1a2e;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;}
+
+#bg-layer{position:fixed;inset:0;z-index:0;}
+#bg-layer img{width:100%;height:100%;object-fit:cover;opacity:0.3;display:none;}
+
+#app{position:relative;z-index:1;width:100%;max-width:580px;display:flex;flex-direction:column;align-items:center;gap:1rem;}
+
+.glass{background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.15);border-radius:14px;padding:1.1rem 1.25rem;width:100%;}
+
+label.lbl{display:block;font-size:12px;color:rgba(255,255,255,0.55);margin-bottom:5px;}
+input.gi,textarea.gi{width:100%;background:rgba(255,255,255,0.09);border:0.5px solid rgba(255,255,255,0.2);border-radius:8px;color:#fff;padding:9px 12px;font-size:13px;outline:none;margin-bottom:10px;font-family:inherit;}
+input.gi::placeholder,textarea.gi::placeholder{color:rgba(255,255,255,0.3);}
+input.gi:focus,textarea.gi:focus{border-color:rgba(255,255,255,0.45);}
+input.gi:last-child,textarea.gi:last-child{margin-bottom:0;}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.toggle-row:last-child{margin-bottom:0;}
+.toggle-label{font-size:13px;color:rgba(255,255,255,0.85);}
+.toggle-sub{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;}
+.tog{position:relative;width:38px;height:20px;flex-shrink:0;}
+.tog input{opacity:0;width:0;height:0;}
+.tog-slider{position:absolute;inset:0;background:rgba(255,255,255,0.2);border-radius:20px;cursor:pointer;transition:background 0.2s;}
+.tog input:checked+.tog-slider{background:#a855f7;}
+.tog-slider:before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform 0.2s;}
+.tog input:checked+.tog-slider:before{transform:translateX(18px);}
+.filter-extra{margin-top:8px;padding-top:8px;border-top:0.5px solid rgba(255,255,255,0.1);}
+
+.tag-input-wrap{display:flex;flex-wrap:wrap;gap:6px;background:rgba(255,255,255,0.09);border:0.5px solid rgba(255,255,255,0.2);border-radius:8px;padding:6px 10px;min-height:38px;cursor:text;}
+.tag{background:rgba(168,85,247,0.3);border:0.5px solid rgba(168,85,247,0.5);color:#e9d5ff;padding:2px 8px;border-radius:20px;font-size:12px;display:flex;align-items:center;gap:4px;}
+.tag button{background:none;border:none;color:#e9d5ff;cursor:pointer;font-size:14px;line-height:1;padding:0;}
+.tag-input-wrap input{background:none;border:none;outline:none;color:#fff;font-size:13px;flex:1;min-width:80px;}
+.tag-input-wrap input::placeholder{color:rgba(255,255,255,0.3);}
+
+.btn-main{width:100%;padding:13px;background:#a855f7;border:none;border-radius:14px;color:#fff;font-size:15px;font-weight:500;cursor:pointer;transition:opacity 0.2s,transform 0.1s;}
+.btn-main:hover{opacity:0.88;}
+.btn-main:active{transform:scale(0.98);}
+.btn-main:disabled{opacity:0.35;cursor:default;}
+.btn-sec{padding:9px 18px;background:rgba(255,255,255,0.08);border:0.5px solid rgba(255,255,255,0.2);border-radius:8px;color:rgba(255,255,255,0.85);font-size:13px;cursor:pointer;}
+.btn-sec:hover{background:rgba(255,255,255,0.15);}
+
+#logo-wrap{width:80px;height:80px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+#logo-wrap img{width:100%;height:100%;object-fit:cover;display:none;}
+#logo-wrap span{font-size:11px;color:rgba(255,255,255,0.4);text-align:center;}
+
+h1.title{color:#fff;font-size:22px;font-weight:500;text-align:center;}
+.sub{color:rgba(255,255,255,0.5);font-size:13px;text-align:center;}
+
+#status-msg{min-height:18px;font-size:13px;color:rgba(255,255,255,0.6);text-align:center;}
+#status-msg.err{color:#f87171;}
+#status-msg.ok{color:#86efac;}
+
+.spin{width:28px;height:28px;border:2.5px solid rgba(255,255,255,0.15);border-top-color:#a855f7;border-radius:50%;animation:spin 0.7s linear infinite;display:none;margin:0 auto;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.stats-row{display:flex;gap:10px;width:100%;}
+.stat-box{flex:1;background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.12);border-radius:8px;padding:10px;text-align:center;}
+.stat-num{font-size:22px;font-weight:500;color:#fff;}
+.stat-lbl{font-size:11px;color:rgba(255,255,255,0.45);margin-top:2px;}
+
+#countdown-ring{display:none;flex-direction:column;align-items:center;gap:8px;}
+#cd-num{font-size:72px;font-weight:500;color:#fff;line-height:1;}
+#cd-lbl{font-size:13px;color:rgba(255,255,255,0.5);}
+
+#winner-section{display:none;width:100%;}
+#winner-card{background:rgba(168,85,247,0.15);border:1.5px solid rgba(168,85,247,0.5);border-radius:14px;padding:1.75rem;text-align:center;}
+.w-icon{font-size:40px;color:#fbbf24;margin-bottom:8px;}
+.w-lbl{font-size:12px;color:rgba(255,255,255,0.55);margin-bottom:6px;}
+.w-name{font-size:28px;font-weight:500;color:#fff;word-break:break-all;}
+.w-comment{font-size:13px;color:rgba(255,255,255,0.5);margin-top:8px;font-style:italic;}
+.w-note{margin-top:12px;background:rgba(251,191,36,0.15);border:0.5px solid rgba(251,191,36,0.35);border-radius:8px;padding:8px 12px;font-size:12px;color:#fde68a;display:none;text-align:left;}
+.action-row{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap;}
+
+.confetti-c{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:999;}
+.cp{position:absolute;width:7px;height:7px;border-radius:2px;animation:fall 2.5s ease-in forwards;}
+@keyframes fall{0%{transform:translateY(-10px) rotate(0);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+input[type=file]{display:none;}
+.upload-mini{display:flex;gap:8px;margin-top:8px;}
+.upload-mini button{flex:1;padding:7px;background:rgba(255,255,255,0.07);border:0.5px dashed rgba(255,255,255,0.25);border-radius:8px;color:rgba(255,255,255,0.55);font-size:12px;cursor:pointer;font-family:inherit;}
+.upload-mini button:hover{background:rgba(255,255,255,0.13);}
+.section-title{font-size:11px;font-weight:500;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<div id="bg-layer"><img id="bg-img" alt="fondo"></div>
+<div class="confetti-c" id="confetti"></div>
+<input type="file" id="f-logo" accept="image/*">
+<input type="file" id="f-bg" accept="image/*">
+
+<div id="app">
+
+  <div style="display:flex;align-items:center;gap:1rem;margin-top:1rem;">
+    <div id="logo-wrap" onclick="document.getElementById('f-logo').click()" title="Subir logo">
+      <img id="logo-img" alt="logo">
+      <span>Logo</span>
+    </div>
+    <div>
+      <h1 class="title" id="main-title">Sorteo Instagram</h1>
+      <p class="sub">Selección aleatoria y verificable</p>
+    </div>
+  </div>
+
+  <div class="glass">
+    <div class="section-title">Configuración</div>
+    <label class="lbl">Nombre del sorteo</label>
+    <input class="gi" id="sorteo-name" placeholder="Ej: Sorteo verano 2025" oninput="document.getElementById('main-title').textContent=this.value||'Sorteo Instagram'">
+    <label class="lbl">
+      Access Token de Instagram
+      <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener" style="color:#c084fc;font-size:11px;margin-left:6px;text-decoration:none;">Obtener token ↗</a>
+    </label>
+    <input class="gi" id="token" type="password" placeholder="EAA...">
+    <label class="lbl">ID numérico del post</label>
+    <input class="gi" id="post-id" placeholder="17854360229135492">
+    <div class="upload-mini">
+      <button onclick="document.getElementById('f-logo').click()"><i class="ti ti-photo"></i> Subir logo</button>
+      <button onclick="document.getElementById('f-bg').click()"><i class="ti ti-wallpaper"></i> Subir fondo</button>
+    </div>
+  </div>
+
+  <div class="glass">
+    <div class="section-title">Filtros de participación</div>
+
+    <div class="toggle-row">
+      <div><div class="toggle-label">Un comentario por persona</div><div class="toggle-sub">Cada usuario cuenta una sola vez</div></div>
+      <label class="tog"><input type="checkbox" id="f-unique" checked><span class="tog-slider"></span></label>
+    </div>
+
+    <div class="toggle-row">
+      <div><div class="toggle-label">Debe mencionar personas</div><div class="toggle-sub">El comentario debe incluir menciones @</div></div>
+      <label class="tog"><input type="checkbox" id="f-mention-on" onchange="toggleExtra('mention-extra',this.checked)"><span class="tog-slider"></span></label>
+    </div>
+    <div id="mention-extra" style="display:none" class="filter-extra">
+      <label class="lbl">Mínimo de menciones requeridas</label>
+      <input class="gi" type="number" id="f-mention-count" value="1" min="1" max="10" style="width:90px">
+    </div>
+
+    <div class="toggle-row">
+      <div><div class="toggle-label">Debe incluir hashtag</div><div class="toggle-sub">El comentario debe contener ciertos hashtags</div></div>
+      <label class="tog"><input type="checkbox" id="f-hash-on" onchange="toggleExtra('hash-extra',this.checked)"><span class="tog-slider"></span></label>
+    </div>
+    <div id="hash-extra" style="display:none" class="filter-extra">
+      <label class="lbl">Hashtags requeridos — pulsa Enter para añadir</label>
+      <div class="tag-input-wrap" id="hash-tags" onclick="this.querySelector('input').focus()">
+        <input placeholder="#hashtag" onkeydown="addTag(event,'hash-tags')">
+      </div>
+    </div>
+
+    <div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Lista negra de usuarios</div><div class="toggle-sub">Excluir cuentas concretas del sorteo</div></div>
+      <label class="tog"><input type="checkbox" id="f-block-on" onchange="toggleExtra('block-extra',this.checked)"><span class="tog-slider"></span></label>
+    </div>
+    <div id="block-extra" style="display:none" class="filter-extra">
+      <label class="lbl">Usuarios excluidos — pulsa Enter para añadir</label>
+      <div class="tag-input-wrap" id="block-tags" onclick="this.querySelector('input').focus()">
+        <input placeholder="@usuario" onkeydown="addTag(event,'block-tags')">
+      </div>
+    </div>
+
+    <div class="toggle-row" style="margin-top:10px">
+      <div><div class="toggle-label">Verificar seguimiento (manual)</div><div class="toggle-sub">Aviso para comprobar que el ganador sigue estas cuentas</div></div>
+      <label class="tog"><input type="checkbox" id="f-follow-on" onchange="toggleExtra('follow-extra',this.checked)"><span class="tog-slider"></span></label>
+    </div>
+    <div id="follow-extra" style="display:none" class="filter-extra">
+      <label class="lbl">Cuentas que debe seguir — pulsa Enter para añadir</label>
+      <div class="tag-input-wrap" id="follow-tags" onclick="this.querySelector('input').focus()">
+        <input placeholder="@cuenta" onkeydown="addTag(event,'follow-tags')">
+      </div>
+    </div>
+  </div>
+
+  <div class="glass">
+    <div class="section-title">Opciones del sorteo</div>
+    <div class="toggle-row">
+      <div><div class="toggle-label">Cuenta atrás antes del reveal</div><div class="toggle-sub">Genera suspense antes de mostrar el ganador</div></div>
+      <label class="tog"><input type="checkbox" id="f-cd-on" onchange="toggleExtra('cd-extra',this.checked)"><span class="tog-slider"></span></label>
+    </div>
+    <div id="cd-extra" style="display:none" class="filter-extra">
+      <label class="lbl">Segundos de cuenta atrás</label>
+      <input class="gi" type="number" id="f-cd-secs" value="5" min="1" max="30" style="width:90px">
+    </div>
+  </div>
+
+  <div id="status-msg"></div>
+  <div class="spin" id="spin"></div>
+
+  <div class="stats-row" id="stats-row" style="display:none">
+    <div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">comentarios</div></div>
+    <div class="stat-box"><div class="stat-num" id="st-valid">0</div><div class="stat-lbl">participantes válidos</div></div>
+    <div class="stat-box"><div class="stat-num" id="st-excl">0</div><div class="stat-lbl">excluidos</div></div>
+  </div>
+
+  <button class="btn-main" id="main-btn" onclick="handleMain()">
+    <i class="ti ti-download"></i> Cargar comentarios
+  </button>
+
+  <div id="countdown-ring">
+    <div id="cd-num">5</div>
+    <div id="cd-lbl">eligiendo ganador...</div>
+  </div>
+
+  <div id="winner-section">
+    <div id="winner-card">
+      <div class="w-icon"><i class="ti ti-trophy"></i></div>
+      <div class="w-lbl">Ganador/a del sorteo</div>
+      <div class="w-name" id="w-name">@usuario</div>
+      <div class="w-comment" id="w-comment"></div>
+      <div class="w-note" id="w-note"></div>
+    </div>
+    <div class="action-row">
+      <button class="btn-sec" onclick="doPickWinner()"><i class="ti ti-refresh"></i> Otro ganador</button>
+      <button class="btn-sec" onclick="resetAll()"><i class="ti ti-x"></i> Reiniciar</button>
+    </div>
+  </div>
+
+  <p style="font-size:11px;color:rgba(255,255,255,0.2);text-align:center;padding-bottom:2rem;">Hecho con Claude · Sorteo justo y transparente</p>
+
+</div>
+
+<script>
+let allComments=[], validParticipants=[], phase='load', cdInterval=null;
+
+function toggleExtra(id,show){document.getElementById(id).style.display=show?'block':'none';}
+
+function addTag(e,containerId){
+  if(e.key!=='Enter')return;
+  e.preventDefault();
+  const input=e.target, val=input.value.trim();
+  if(!val)return;
+  input.value='';
+  const container=document.getElementById(containerId);
+  const tag=document.createElement('span');
+  tag.className='tag';
+  const txt=document.createTextNode(val);
+  const btn=document.createElement('button');
+  btn.innerHTML='&times;';
+  btn.onclick=()=>tag.remove();
+  tag.appendChild(txt);
+  tag.appendChild(btn);
+  container.insertBefore(tag,input);
+}
+
+function getTags(id){
+  return [...document.querySelectorAll('#'+id+' .tag')].map(t=>t.firstChild.textContent.trim().toLowerCase());
+}
+
+function setStatus(msg,type){
+  const el=document.getElementById('status-msg');
+  el.textContent=msg; el.className=type||'';
+}
+
+function setLoading(on){
+  document.getElementById('spin').style.display=on?'block':'none';
+  document.getElementById('main-btn').disabled=on;
+}
+
+document.getElementById('f-logo').addEventListener('change',function(e){
+  const f=e.target.files[0]; if(!f)return;
+  const img=document.getElementById('logo-img');
+  img.src=URL.createObjectURL(f); img.style.display='block';
+  document.querySelector('#logo-wrap span').style.display='none';
+});
+
+document.getElementById('f-bg').addEventListener('change',function(e){
+  const f=e.target.files[0]; if(!f)return;
+  const img=document.getElementById('bg-img');
+  img.src=URL.createObjectURL(f); img.style.display='block';
+});
+
+async function handleMain(){
+  if(phase==='load') await loadComments();
+  else if(phase==='draw') startDraw();
+}
+
+async function loadComments(){
+  const token=document.getElementById('token').value.trim();
+  const postId=document.getElementById('post-id').value.trim();
+  if(!token){setStatus('Introduce tu Access Token.','err');return;}
+  if(!postId||!/^\d+$/.test(postId)){setStatus('Introduce el ID numérico del post.','err');return;}
+  allComments=[];
+  document.getElementById('winner-section').style.display='none';
+  document.getElementById('stats-row').style.display='none';
+  setLoading(true);
+  setStatus('Conectando con Instagram...');
+  try{
+    await fetchPage(token,postId,null);
+    applyFilters();
+    setLoading(false);
+    if(validParticipants.length===0){setStatus('No hay participantes válidos con los filtros actuales.','err');return;}
+    setStatus('Listo. '+validParticipants.length+' participantes válidos.','ok');
+    document.getElementById('main-btn').innerHTML='<i class="ti ti-player-play"></i> Iniciar sorteo';
+    phase='draw';
+  }catch(err){
+    setStatus('Error: '+err.message,'err');
+    setLoading(false);
+  }
+}
+
+async function fetchPage(token,id,cursor){
+  let url='https://graph.facebook.com/v19.0/'+id+'/comments?fields=username,text&limit=100&access_token='+token;
+  if(cursor) url+='&after='+cursor;
+  const res=await fetch(url);
+  const data=await res.json();
+  if(data.error) throw new Error(data.error.message);
+  allComments=allComments.concat(data.data||[]);
+  setStatus('Cargando... '+allComments.length+' comentarios');
+  if(data.paging&&data.paging.cursors&&data.paging.cursors.after&&data.paging.next){
+    await fetchPage(token,id,data.paging.cursors.after);
+  }
+}
+
+function applyFilters(){
+  const unique=document.getElementById('f-unique').checked;
+  const mentionOn=document.getElementById('f-mention-on').checked;
+  const mentionMin=parseInt(document.getElementById('f-mention-count').value)||1;
+  const hashOn=document.getElementById('f-hash-on').checked;
+  const requiredHashes=getTags('hash-tags');
+  const blockOn=document.getElementById('f-block-on').checked;
+  const blockedUsers=getTags('block-tags').map(u=>u.replace('@',''));
+  let pool=[...allComments];
+  if(unique){const seen=new Set();pool=pool.filter(c=>{if(seen.has(c.username))return false;seen.add(c.username);return true;});}
+  if(mentionOn){pool=pool.filter(c=>((c.text||'').match(/@[\w.]+/g)||[]).length>=mentionMin);}
+  if(hashOn&&requiredHashes.length>0){pool=pool.filter(c=>requiredHashes.every(h=>(c.text||'').toLowerCase().includes(h)));}
+  if(blockOn&&blockedUsers.length>0){pool=pool.filter(c=>!blockedUsers.includes(c.username.toLowerCase()));}
+  validParticipants=pool;
+  document.getElementById('st-total').textContent=allComments.length;
+  document.getElementById('st-valid').textContent=pool.length;
+  document.getElementById('st-excl').textContent=allComments.length-pool.length;
+  document.getElementById('stats-row').style.display='flex';
+}
+
+function startDraw(){
+  const cdOn=document.getElementById('f-cd-on').checked;
+  const secs=parseInt(document.getElementById('f-cd-secs').value)||5;
+  document.getElementById('main-btn').disabled=true;
+  if(cdOn){
+    let n=secs;
+    const ring=document.getElementById('countdown-ring');
+    ring.style.display='flex';
+    document.getElementById('cd-num').textContent=n;
+    cdInterval=setInterval(()=>{
+      n--;
+      document.getElementById('cd-num').textContent=n;
+      if(n<=0){clearInterval(cdInterval);ring.style.display='none';doPickWinner();}
+    },1000);
+  }else{doPickWinner();}
+}
+
+function doPickWinner(){
+  if(validParticipants.length===0){setStatus('No hay participantes.','err');return;}
+  const w=validParticipants[Math.floor(Math.random()*validParticipants.length)];
+  document.getElementById('w-name').textContent='@'+w.username;
+  document.getElementById('w-comment').textContent=w.text||'';
+  const followOn=document.getElementById('f-follow-on').checked;
+  const followAccounts=getTags('follow-tags');
+  const noteEl=document.getElementById('w-note');
+  if(followOn&&followAccounts.length>0){
+    noteEl.style.display='block';
+    noteEl.textContent='Verificar manualmente que @'+w.username+' sigue a: '+followAccounts.join(', ');
+  }else{noteEl.style.display='none';}
+  document.getElementById('winner-section').style.display='block';
+  document.getElementById('main-btn').disabled=false;
+  document.getElementById('main-btn').innerHTML='<i class="ti ti-player-play"></i> Iniciar sorteo';
+  launchConfetti();
+  setStatus('');
+}
+
+function launchConfetti(){
+  const c=document.getElementById('confetti');
+  c.innerHTML='';
+  const cols=['#a855f7','#60a5fa','#fbbf24','#34d399','#f87171','#fff','#f0abfc'];
+  for(let i=0;i<80;i++){
+    const el=document.createElement('div');
+    el.className='cp';
+    el.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*5+'%;background:'+cols[Math.floor(Math.random()*cols.length)]+';animation-delay:'+Math.random()*0.8+'s;animation-duration:'+(1.8+Math.random()*1.5)+'s;';
+    c.appendChild(el);
+  }
+  setTimeout(()=>c.innerHTML='',3500);
+}
+
+function resetAll(){
+  allComments=[];validParticipants=[];phase='load';
+  document.getElementById('winner-section').style.display='none';
+  document.getElementById('stats-row').style.display='none';
+  document.getElementById('countdown-ring').style.display='none';
+  document.getElementById('main-btn').innerHTML='<i class="ti ti-download"></i> Cargar comentarios';
+  document.getElementById('main-btn').disabled=false;
+  document.getElementById('post-id').value='';
+  setStatus('');
+  if(cdInterval)clearInterval(cdInterval);
+}
+</script>
+</body>
+</html>
